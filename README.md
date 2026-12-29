@@ -6,7 +6,7 @@ YOLOv8n fine-tuned to detect PPE violations on construction sites.
 **NO-Hardhat**, **NO-Safety Vest** and **NO-Mask** trigger red alerts, matched
 per worker, with a violation log, saved inspections and a downloadable report.
 
-**Live demo:** https://safesight.onrender.com *(free tier — first load may take ~1 minute to wake)*
+**Live demo:** https://safesight-4g6g.onrender.com *(free tier — first load may take ~1 minute to wake)*
 
 ![Detector](screenshots/detector.png)
 
