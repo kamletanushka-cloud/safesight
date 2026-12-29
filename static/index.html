@@ -3,41 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>SafeSight — PPE Safety Detection</title>
 <style>
+  :root { color-scheme: light; }
   * { box-sizing: border-box; margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; }
   body { background: #ececec; color: #141414; }
   header { margin: 18px; background: #141414; color: #fff; border-radius: 22px; padding: 34px 5vw; }
   .eyebrow { color: #ff5a00; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
   h1 { font-size: clamp(38px, 7vw, 68px); line-height: 1.02; letter-spacing: -1.5px; margin: 8px 0; }
   h1 span { color: #ff5a00; }
-  .tag { color: #c9c9c9; font-size: 15px; max-width: 560px; }
+  .tag { color: #c9c9c9; font-size: 15px; max-width: 620px; line-height: 1.5; }
   nav { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   nav a { color: #fff; text-decoration: none; border: 1.5px solid #444; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; }
   nav a.on { background: #ff5a00; border-color: #ff5a00; }
   main { padding: 0 18px 18px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
-  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
   .panel { background: #fff; border-radius: 22px; padding: 20px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { background: #f0f0f0; color: #141414; border: 1.5px solid transparent; }
+  .tabs button.on { background: #141414; color: #fff; }
   .stage { position: relative; background: #f4f4f4; border-radius: 16px; overflow: hidden; min-height: 320px; display: flex; align-items: center; justify-content: center; }
-  .stage img { max-width: 100%; display: block; }
-  .stage canvas { position: absolute; inset: 0; margin: auto; max-width: 100%; }
-  .empty { color: #8a8a8a; text-align: center; padding: 60px 20px; }
+  .stage img, .stage video { max-width: 100%; display: block; }
+  .stage canvas.overlay { position: absolute; inset: 0; margin: auto; max-width: 100%; pointer-events: none; }
+  .empty { color: #8a8a8a; text-align: center; padding: 60px 20px; line-height: 1.6; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
   button, label.btn { background: #ff5a00; color: #fff; border: 0; padding: 11px 20px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 14px; }
   button.ghost { background: #fff; color: #141414; border: 1.5px solid #141414; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
   input[type=file] { display: none; }
   .status { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
   .safe { color: #12805c; } .danger { color: #e03131; }
   .meta { color: #777; font-size: 13px; margin-bottom: 8px; }
-  .det { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: #f4f4f4; margin-bottom: 8px; font-size: 14px; }
+  .det { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #f4f4f4; margin-bottom: 8px; font-size: 14px; }
   .det.bad { background: #fff0f0; border: 1.5px solid #e03131; color: #a61e1e; font-weight: 700; }
   .det.good { border: 1.5px solid #d8efe4; }
   h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.8px; color: #8a8a8a; margin: 20px 0 10px; }
+  h2 .count { background: #ff5a00; color: #fff; border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; color: #555; }
   .metrics div { background: #f4f4f4; border-radius: 14px; padding: 14px; }
   .metrics div.hot { background: #ff5a00; color: #fff; }
   .metrics b { display: block; font-size: 26px; letter-spacing: -0.5px; color: #141414; }
   .metrics div.hot b { color: #fff; }
+  .compliance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .compliance div { background: #f4f4f4; border-radius: 14px; padding: 12px 6px; font-size: 12px; color: #555; }
+  .compliance b { display: block; font-size: 24px; color: #141414; }
+  .compliance .bad b { color: #e03131; } .compliance .good b { color: #12805c; }
+  .timeline { display: grid; gap: 8px; margin-top: 10px; }
+  .tl { display: flex; gap: 12px; align-items: center; background: #f4f4f4; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+  .tl.bad { background: #fff0f0; border: 1.5px solid #e03131; }
+  .tl img { width: 72px; border-radius: 8px; }
+  .hist { display: grid; gap: 10px; }
+  .hist-item { display: flex; gap: 12px; align-items: center; background: #f4f4f4; border-radius: 14px; padding: 10px; font-size: 13px; }
+  .hist-item img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; background: #ddd; }
+  .hist-item .grow { flex: 1; }
+  .hist-item button { padding: 6px 12px; font-size: 12px; }
+  .fps { font-weight: 800; color: #ff5a00; }
   footer { padding: 4px 24px 28px; color: #8a8a8a; font-size: 13px; }
 </style>
 </head>
@@ -45,7 +66,7 @@
 <header>
   <p class="eyebrow">Occupational Safety · Computer Vision</p>
   <h1>Safe<span>Sight</span><br>PPE Safety Detection</h1>
-  <p class="tag">Upload a site photo or use your camera. SafeSight detects helmets, vests and violations with a YOLOv8 model fine-tuned by Tanushka Kamle.</p>
+  <p class="tag">Photo, video or live camera — SafeSight detects helmets, vests and violations per worker with a YOLOv8 model fine-tuned by Tanushka Kamle (mAP50 0.767, NO-Hardhat 0.911).</p>
   <nav>
     <a href="/" class="on">Detector</a>
     <a href="/evaluation">Evaluation</a>
@@ -54,31 +75,79 @@
 </header>
 <main>
   <section class="panel">
-    <div class="stage" id="stage">
-      <div class="empty" id="empty">Upload a construction-site photo, drag one here,<br>or start your camera</div>
-      <img id="photo" alt="">
-      <canvas id="overlay"></canvas>
+    <div class="tabs" role="tablist">
+      <button id="tabPhoto" class="on">Photo</button>
+      <button id="tabVideo">Video</button>
+      <button id="tabLive">Live camera</button>
     </div>
+
+    <div id="panePhoto">
+      <div class="stage" id="stage">
+        <div class="empty" id="empty">Upload a construction-site photo, drag one here,<br>or try the sample photo</div>
+        <img id="photo" alt="">
+        <canvas id="overlay" class="overlay"></canvas>
+      </div>
+      <div class="row">
+        <label class="btn" for="file">Upload photo</label>
+        <input type="file" id="file" accept="image/*">
+        <button class="ghost" id="sampleBtn">Try a sample photo</button>
+      </div>
+    </div>
+
+    <div id="paneVideo" style="display:none">
+      <div class="stage"><div class="empty" id="videoEmpty">Upload a site video (max 120s).<br>SafeSight samples frames and builds a violation timeline.</div>
+      <video id="videoPreview" controls style="display:none;width:100%"></video></div>
+      <div class="row">
+        <label class="btn" for="videoFile">Upload video</label>
+        <input type="file" id="videoFile" accept="video/*">
+        <span class="meta" id="videoMeta"></span>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div id="paneLive" style="display:none">
+      <div class="stage" id="liveStage">
+        <div class="empty" id="liveEmpty">Start your camera for continuous PPE detection.<br>Frames are checked about twice a second.</div>
+        <video id="liveVideo" autoplay playsinline muted style="display:none;width:100%"></video>
+        <canvas id="liveOverlay" class="overlay"></canvas>
+      </div>
+      <div class="row">
+        <button id="liveBtn">Start live detection</button>
+        <button class="ghost" id="liveStopBtn" style="display:none">Stop</button>
+        <span class="meta">Live rate: <span class="fps" id="fps">—</span></span>
+      </div>
+    </div>
+
     <div class="row">
-      <label class="btn" for="file">Upload photo</label>
-      <input type="file" id="file" accept="image/*">
-      <button class="ghost" id="sampleBtn">Try a sample photo</button>
-      <button class="ghost" id="camBtn">Start camera</button>
-      <button class="ghost" id="snapBtn" style="display:none">Capture &amp; check</button>
-      <button class="ghost" id="reportBtn">Download report</button>
       <label style="font-size:13px;color:#777">Confidence <span id="confVal">0.40</span>
         <input type="range" id="conf" min="0.1" max="0.9" step="0.05" value="0.4">
       </label>
+      <button class="ghost" id="reportBtn">Download report</button>
     </div>
-    <video id="video" autoplay playsinline style="display:none;width:100%;border-radius:16px;margin-top:12px"></video>
   </section>
+
   <aside class="panel">
     <div class="status" id="status">Awaiting inspection</div>
-    <div class="meta" id="meta">Model: YOLOv8n fine-tuned · 10 PPE classes</div>
+    <div class="meta" id="meta">Model: YOLOv8n fine-tuned · 10 PPE classes · ONNX serving</div>
+
+    <h2>Per-person compliance</h2>
+    <div class="compliance">
+      <div><b id="cWorkers">–</b>workers</div>
+      <div class="good"><b id="cCompliant">–</b>compliant</div>
+      <div class="bad"><b id="cViolations">–</b>with violations</div>
+    </div>
+    <div id="workerList" style="margin-top:10px"></div>
+
     <h2>Detections</h2>
     <div id="list"><p style="color:#8a8a8a;font-size:14px">Nothing yet.</p></div>
+
     <h2>Violation log</h2>
     <div id="log"><p style="color:#8a8a8a;font-size:14px">No violations recorded this session.</p></div>
+
+    <h2>Saved inspections <span class="count" id="histCount">0</span></h2>
+    <div class="hist" id="history"></div>
+    <div class="row"><button class="ghost" id="clearHistBtn">Clear saved inspections</button></div>
+
     <h2>Model evaluation</h2>
     <div class="metrics">
       <div class="hot"><b>0.767</b>mAP50 overall</div>
@@ -90,45 +159,50 @@
     </div>
   </aside>
 </main>
-<footer>SafeSight flags possible PPE violations for human review. It is not a certified safety system.</footer>
+<footer>SafeSight flags possible PPE violations for human review. It is not a certified safety system. Saved inspections stay in your browser only.</footer>
 <script>
-const fileInput = document.getElementById("file");
-const photo = document.getElementById("photo");
-const canvas = document.getElementById("overlay");
-const empty = document.getElementById("empty");
-const statusEl = document.getElementById("status");
-const metaEl = document.getElementById("meta");
-const listEl = document.getElementById("list");
-const logEl = document.getElementById("log");
-const confInput = document.getElementById("conf");
-const confVal = document.getElementById("confVal");
-const stage = document.getElementById("stage");
-let logEntries = [];
-let lastBlob = null;
+const $ = id => document.getElementById(id);
+const photo = $("photo"), canvas = $("overlay"), empty = $("empty");
+const statusEl = $("status"), metaEl = $("meta"), listEl = $("list"), logEl = $("log");
+const confInput = $("conf"), confVal = $("confVal"), stage = $("stage");
+let logEntries = [], lastBlob = null, lastResult = null;
+
+// ---------- tabs ----------
+const tabs = [["tabPhoto","panePhoto"],["tabVideo","paneVideo"],["tabLive","paneLive"]];
+tabs.forEach(([btn, pane]) => $(btn).addEventListener("click", () => {
+  tabs.forEach(([b, p]) => { $(b).classList.toggle("on", b === btn); $(p).style.display = p === pane ? "block" : "none"; });
+  if (pane !== "paneLive") stopLive();
+}));
 
 confInput.addEventListener("input", () => {
   confVal.textContent = Number(confInput.value).toFixed(2);
-  if (lastBlob) runDetection(lastBlob);
+  if (lastBlob) runDetection(lastBlob, false);
 });
-fileInput.addEventListener("change", () => {
-  if (fileInput.files[0]) showAndDetect(fileInput.files[0]);
+
+// ---------- photo ----------
+$("file").addEventListener("change", e => { if (e.target.files[0]) showAndDetect(e.target.files[0]); });
+["dragover","dragleave","drop"].forEach(ev => stage.addEventListener(ev, e => {
+  e.preventDefault();
+  stage.style.outline = ev === "dragover" ? "3px dashed #ff5a00" : "none";
+  if (ev === "drop" && e.dataTransfer.files[0]) showAndDetect(e.dataTransfer.files[0]);
+}));
+$("sampleBtn").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/static/samples/000005_jpg.rf.96e9379ccae638140c4a90fc4b700a2b.jpg");
+    if (!res.ok) throw new Error("sample missing");
+    showAndDetect(await res.blob());
+  } catch (err) { metaEl.textContent = "Sample photo not found — upload one instead."; }
 });
-["dragover", "dragleave", "drop"].forEach(ev =>
-  stage.addEventListener(ev, e => {
-    e.preventDefault();
-    stage.style.outline = ev === "dragover" ? "3px dashed #ff5a00" : "none";
-    if (ev === "drop" && e.dataTransfer.files[0]) showAndDetect(e.dataTransfer.files[0]);
-  })
-);
+
 function showAndDetect(blob) {
   lastBlob = blob;
   photo.src = URL.createObjectURL(blob);
   empty.style.display = "none";
-  photo.onload = () => runDetection(blob);
+  photo.onload = () => runDetection(blob, true);
 }
-async function runDetection(blob) {
-  statusEl.textContent = "Inspecting...";
-  statusEl.className = "status";
+
+async function runDetection(blob, save) {
+  statusEl.textContent = "Inspecting..."; statusEl.className = "status";
   const form = new FormData();
   form.append("image", blob, "photo.jpg");
   form.append("conf", confInput.value);
@@ -136,49 +210,53 @@ async function runDetection(blob) {
     const res = await fetch("/api/detect", { method: "POST", body: form });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "detection failed");
-    drawBoxes(data);
+    lastResult = data;
+    drawBoxes(canvas, photo, data);
     renderResults(data);
+    if (save) saveInspection(blob, data);
   } catch (err) {
-    statusEl.textContent = "Detection failed";
-    metaEl.textContent = err.message;
+    statusEl.textContent = "Detection failed"; metaEl.textContent = err.message;
   }
 }
-function drawBoxes(data) {
-  const scaleX = photo.clientWidth / data.width;
-  const scaleY = photo.clientHeight / data.height;
-  canvas.width = photo.clientWidth;
-  canvas.height = photo.clientHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.lineWidth = 3;
-  ctx.font = "bold 13px Helvetica";
+
+function drawBoxes(cv, imgEl, data) {
+  const scaleX = imgEl.clientWidth / data.width;
+  const scaleY = imgEl.clientHeight / data.height;
+  cv.width = imgEl.clientWidth; cv.height = imgEl.clientHeight;
+  cv.style.width = imgEl.clientWidth + "px"; cv.style.height = imgEl.clientHeight + "px";
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.lineWidth = 3; ctx.font = "bold 13px Helvetica";
   data.detections.forEach(d => {
     const x = d.box[0] * scaleX, y = d.box[1] * scaleY;
-    const w = (d.box[2] - d.box[0]) * scaleX;
-    const h = (d.box[3] - d.box[1]) * scaleY;
+    const w = (d.box[2] - d.box[0]) * scaleX, h = (d.box[3] - d.box[1]) * scaleY;
     const color = d.violation ? "#e03131" : "#12805c";
-    ctx.strokeStyle = color;
-    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = color; ctx.strokeRect(x, y, w, h);
     const label = d.label + " " + d.confidence.toFixed(2);
     ctx.fillStyle = color;
     ctx.fillRect(x, Math.max(0, y - 20), ctx.measureText(label).width + 10, 20);
-    ctx.fillStyle = "#fff";
-    ctx.fillText(label, x + 5, Math.max(14, y - 6));
+    ctx.fillStyle = "#fff"; ctx.fillText(label, x + 5, Math.max(14, y - 6));
   });
 }
+
 function renderResults(data) {
   if (data.detections.length === 0) {
-    statusEl.textContent = "No PPE detected";
-    statusEl.className = "status";
+    statusEl.textContent = "No PPE detected"; statusEl.className = "status";
   } else if (data.safe) {
-    statusEl.textContent = "Site looks compliant";
-    statusEl.className = "status safe";
+    statusEl.textContent = "Site looks compliant"; statusEl.className = "status safe";
   } else {
-    statusEl.textContent = data.violations + " violation(s) found";
-    statusEl.className = "status danger";
+    statusEl.textContent = data.violations + " violation(s) found"; statusEl.className = "status danger";
   }
   metaEl.textContent = data.detections.length + " detections · " + data.inference_ms + " ms inference";
-  listEl.innerHTML = data.detections.length ? "" : "<p style='color:#8a8a8a;font-size:14px'>No detections above threshold.</p>";
+  const c = data.compliance || {};
+  $("cWorkers").textContent = c.workers_detected ?? "–";
+  $("cCompliant").textContent = c.compliant_workers ?? "–";
+  $("cViolations").textContent = c.workers_with_violations ?? "–";
+  $("workerList").innerHTML = (c.workers || []).map(w =>
+    "<div class='det " + (w.compliant === false ? "bad" : "good") + "'><span>Worker " + w.worker +
+    "</span><span>helmet: " + w.helmet + " · vest: " + w.vest + "</span></div>").join("");
+  listEl.innerHTML = data.detections.length ? "" :
+    "<p style='color:#8a8a8a;font-size:14px'>No detections above threshold. Try lowering confidence.</p>";
   data.detections.forEach(d => {
     const row = document.createElement("div");
     row.className = "det " + (d.violation ? "bad" : "good");
@@ -190,42 +268,159 @@ function renderResults(data) {
     ? logEntries.slice(0, 8).map(e => "<div class='det bad'><span>" + e + "</span></div>").join("")
     : "<p style='color:#8a8a8a;font-size:14px'>No violations recorded this session.</p>";
 }
-document.getElementById("sampleBtn").addEventListener("click", async () => {
+
+// ---------- saved inspections (localStorage, visible list) ----------
+const HIST_KEY = "safesight-inspections";
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; } }
+function storeHistory(items) { try { localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0, 12))); } catch {} }
+function saveInspection(blob, data) {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    const scale = 160 / img.width;
+    c.width = 160; c.height = Math.max(1, Math.round(img.height * scale));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const items = loadHistory();
+    items.unshift({
+      id: Date.now(),
+      when: new Date().toLocaleString(),
+      thumb: c.toDataURL("image/jpeg", 0.7),
+      detections: data.detections.length,
+      violations: data.violations,
+      workers: data.compliance ? data.compliance.workers_detected : 0,
+    });
+    storeHistory(items);
+    renderHistory();
+  };
+  img.src = URL.createObjectURL(blob);
+}
+function renderHistory() {
+  const items = loadHistory();
+  $("histCount").textContent = items.length;
+  $("history").innerHTML = items.length ? "" :
+    "<p style='color:#8a8a8a;font-size:14px'>No saved inspections yet. Run a photo check and it appears here.</p>";
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "hist-item";
+    div.innerHTML = "<img alt='' src='" + item.thumb + "'><div class='grow'><b>" +
+      (item.violations ? item.violations + " violation(s)" : "Compliant") + "</b><br>" +
+      item.detections + " detections · " + item.workers + " workers<br><span style='color:#8a8a8a'>" + item.when + "</span></div>";
+    const btn = document.createElement("button");
+    btn.className = "ghost"; btn.textContent = "Remove";
+    btn.addEventListener("click", () => { storeHistory(loadHistory().filter(x => x.id !== item.id)); renderHistory(); });
+    div.appendChild(btn);
+    $("history").appendChild(div);
+  });
+}
+$("clearHistBtn").addEventListener("click", () => { storeHistory([]); renderHistory(); });
+renderHistory();
+
+// ---------- video ----------
+$("videoFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const preview = $("videoPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block"; $("videoEmpty").style.display = "none";
+  $("videoMeta").textContent = "Analysing sampled frames...";
+  $("timeline").innerHTML = "";
+  statusEl.textContent = "Analysing video..."; statusEl.className = "status";
+  const form = new FormData();
+  form.append("video", file);
+  form.append("conf", confInput.value);
   try {
-    const res = await fetch("/static/samples/000005_jpg.rf.96e9379ccae638140c4a90fc4b700a2b.jpg");
-    if (!res.ok) throw new Error("sample missing");
-    showAndDetect(await res.blob());
+    const res = await fetch("/api/detect-video", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "video analysis failed");
+    $("videoMeta").textContent = data.duration_s + "s video · " + data.frames_sampled + " frames sampled · " +
+      data.frames_with_violations + " frames with violations";
+    statusEl.textContent = data.frames_with_violations
+      ? "Violations in " + data.frames_with_violations + " sampled frame(s)"
+      : "No violations in sampled frames";
+    statusEl.className = "status " + (data.frames_with_violations ? "danger" : "safe");
+    metaEl.textContent = "Max violations in one frame: " + data.max_violations_in_frame;
+    $("timeline").innerHTML = data.timeline.map(t =>
+      "<div class='tl " + (t.violations ? "bad" : "") + "'>" +
+      (t.thumbnail ? "<img alt='' src='" + t.thumbnail + "'>" : "") +
+      "<div><b>" + t.time_s.toFixed(1) + "s</b> · " + t.detections + " detections · " +
+      t.violations + " violation(s)<br><span style='color:#777'>" +
+      Object.entries(t.labels).map(([k, v]) => k + " ×" + v).join(", ") + "</span></div></div>").join("");
+    data.timeline.filter(t => t.violations).forEach(t =>
+      logEntries.unshift("Video " + t.time_s.toFixed(1) + "s — " + t.violations + " violation(s)"));
   } catch (err) {
-    metaEl.textContent = "Sample photo not found — upload one instead.";
+    $("videoMeta").textContent = err.message;
+    statusEl.textContent = "Video analysis failed"; statusEl.className = "status danger";
   }
 });
-document.getElementById("reportBtn").addEventListener("click", () => {
+
+// ---------- live camera ----------
+let liveStream = null, liveTimer = null, liveBusy = false, liveFrames = 0, liveStart = 0;
+$("liveBtn").addEventListener("click", async () => {
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const video = $("liveVideo");
+    video.srcObject = liveStream;
+    video.style.display = "block"; $("liveEmpty").style.display = "none";
+    $("liveBtn").style.display = "none"; $("liveStopBtn").style.display = "inline-block";
+    liveFrames = 0; liveStart = performance.now();
+    liveTimer = setInterval(liveTick, 500);
+  } catch (err) {
+    metaEl.textContent = "Camera blocked: " + err.message;
+    statusEl.textContent = "Camera unavailable"; statusEl.className = "status danger";
+  }
+});
+$("liveStopBtn").addEventListener("click", stopLive);
+function stopLive() {
+  if (liveTimer) clearInterval(liveTimer);
+  liveTimer = null;
+  if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+  liveStream = null;
+  $("liveVideo").style.display = "none";
+  $("liveEmpty").style.display = "block";
+  $("liveBtn").style.display = "inline-block";
+  $("liveStopBtn").style.display = "none";
+  $("fps").textContent = "—";
+}
+async function liveTick() {
+  const video = $("liveVideo");
+  if (liveBusy || !video.videoWidth) return;
+  liveBusy = true;
+  try {
+    const c = document.createElement("canvas");
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+    const form = new FormData();
+    form.append("image", blob, "frame.jpg");
+    form.append("conf", confInput.value);
+    const res = await fetch("/api/detect", { method: "POST", body: form });
+    const data = await res.json();
+    if (res.ok) {
+      lastResult = data;
+      drawBoxes($("liveOverlay"), video, data);
+      renderResults(data);
+      liveFrames += 1;
+      const secs = (performance.now() - liveStart) / 1000;
+      $("fps").textContent = (liveFrames / secs).toFixed(1) + " checks/s";
+    }
+  } catch (err) { /* keep live loop running */ }
+  liveBusy = false;
+}
+
+// ---------- report ----------
+$("reportBtn").addEventListener("click", () => {
   const lines = ["SafeSight Violation Report", new Date().toLocaleString(), ""]
     .concat(logEntries.length ? logEntries : ["No violations recorded."]);
+  if (lastResult && lastResult.compliance) {
+    const c = lastResult.compliance;
+    lines.push("", "Last inspection: " + c.workers_detected + " workers, " +
+      c.compliant_workers + " compliant, " + c.workers_with_violations + " with violations.");
+  }
   const blob = new Blob([lines.join("\n")], { type: "text/plain" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "safesight-report.txt";
   a.click();
-});
-const video = document.getElementById("video");
-const camBtn = document.getElementById("camBtn");
-const snapBtn = document.getElementById("snapBtn");
-camBtn.addEventListener("click", async () => {
-  try {
-    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
-    video.style.display = "block";
-    snapBtn.style.display = "inline-block";
-    camBtn.textContent = "Camera on";
-  } catch (err) {
-    metaEl.textContent = "Camera blocked: " + err.message;
-  }
-});
-snapBtn.addEventListener("click", () => {
-  const c = document.createElement("canvas");
-  c.width = video.videoWidth; c.height = video.videoHeight;
-  c.getContext("2d").drawImage(video, 0, 0);
-  c.toBlob(blob => showAndDetect(blob), "image/jpeg");
 });
 </script>
 </body>

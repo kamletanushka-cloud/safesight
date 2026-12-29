@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>SafeSight — How It Works</title>
 <style>
+  :root { color-scheme: light; }
   * { box-sizing: border-box; margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; }
   body { background: #ececec; color: #141414; }
   header { margin: 18px; background: #141414; color: #fff; border-radius: 22px; padding: 30px 5vw; }
@@ -60,7 +62,7 @@ const steps = [
   ["01", "Dataset", "2,801 labelled construction images across 10 PPE classes.", "Classes: Hardhat, NO-Hardhat, Safety Vest, NO-Safety Vest, Mask, NO-Mask, Person, Safety Cone, machinery, vehicle. Split into train, validation and test so evaluation uses photos the model never trained on."],
   ["02", "Transfer learning", "Started from pretrained YOLOv8n weights, fine-tuned 50 epochs.", "Pretrained COCO weights already understand edges, people and vehicles. Fine-tuning teaches the PPE-specific classes fast, in 1.1 hours on an Apple M5 instead of days from scratch."],
   ["03", "Evaluation", "mAP50 0.767 overall, NO-Hardhat 0.911.", "Precision 0.841 means few false alarms; recall 0.708 means some violations are missed, mostly NO-Safety Vest. The evaluation page shows every class honestly, including weak ones."],
-  ["04", "Deployment", "Flask API serves the model; browser draws boxes and logs violations.", "The model also exports to ONNX (12 MB) for lightweight serving. Violation classes trigger red alerts, a session log, and a downloadable report."]
+  ["04", "Deployment", "Flask + ONNX Runtime serves the model; browser draws boxes, matches PPE to each worker, and logs violations.", "Production serving uses the ONNX export (12 MB) with hand-written letterbox preprocessing, decoding and per-class NMS — no PyTorch needed. Photo, sampled-video and live-camera modes share the same API; violation classes trigger red alerts, per-person compliance, a session log, saved inspections and a downloadable report."]
 ];
 const wrap = document.getElementById("steps");
 const detail = document.getElementById("detail");
