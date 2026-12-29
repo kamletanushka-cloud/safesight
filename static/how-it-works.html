@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight — How It Works</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; }
+  body { background: #ececec; color: #141414; }
+  header { margin: 18px; background: #141414; color: #fff; border-radius: 22px; padding: 30px 5vw; }
+  h1 { font-size: clamp(32px, 6vw, 54px); letter-spacing: -1px; }
+  h1 span { color: #ff5a00; }
+  nav { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  nav a { color: #fff; text-decoration: none; border: 1.5px solid #444; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+  nav a.on { background: #ff5a00; border-color: #ff5a00; }
+  main { padding: 0 18px 18px; display: grid; gap: 18px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .card { background: #fff; border-radius: 22px; padding: 22px; cursor: pointer; transition: transform .2s; }
+  .card:hover { transform: translateY(-4px); }
+  .num { font-size: 40px; font-weight: 800; color: #ff5a00; letter-spacing: -1px; }
+  h2 { font-size: 19px; margin: 8px 0 6px; }
+  p { color: #555; font-size: 14px; line-height: 1.55; }
+  .panel { background: #fff; border-radius: 22px; padding: 22px; }
+  .flow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; font-weight: 700; font-size: 13px; }
+  .flow span { background: #141414; color: #fff; padding: 9px 14px; border-radius: 999px; }
+  .flow i { color: #ff5a00; font-style: normal; }
+  .detail { margin-top: 14px; background: #fff4ec; border: 1.5px solid #ffd9c2; border-radius: 14px; padding: 16px; font-size: 14px; color: #6b3a1a; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>How <span>SafeSight</span> Works</h1>
+  <p style="color:#c9c9c9">From labelled photos to a deployed violation detector. Click any step for detail.</p>
+  <nav>
+    <a href="/">Detector</a>
+    <a href="/evaluation">Evaluation</a>
+    <a href="/how-it-works" class="on">How It Works</a>
+  </nav>
+</header>
+<main>
+  <div class="steps" id="steps"></div>
+  <section class="panel">
+    <h2>System flow</h2>
+    <div class="flow">
+      <span>Photo / Camera</span><i>→</i><span>Flask API</span><i>→</i>
+      <span>YOLOv8n fine-tuned</span><i>→</i><span>Violation logic</span><i>→</i>
+      <span>Boxes + Log + Report</span>
+    </div>
+    <div class="detail" id="detail"></div>
+  </section>
+  <section class="panel">
+    <h2>Stack</h2>
+    <p>Python · PyTorch · Ultralytics YOLOv8 · Flask · ONNX export · HTML/CSS/JavaScript · trained on Apple M5 (MPS) · dataset: Construction Site Safety (CC BY 4.0), 2,605 train / 114 validation / 82 test images, 10 classes.</p>
+  </section>
+</main>
+<script>
+const steps = [
+  ["01", "Dataset", "2,801 labelled construction images across 10 PPE classes.", "Classes: Hardhat, NO-Hardhat, Safety Vest, NO-Safety Vest, Mask, NO-Mask, Person, Safety Cone, machinery, vehicle. Split into train, validation and test so evaluation uses photos the model never trained on."],
+  ["02", "Transfer learning", "Started from pretrained YOLOv8n weights, fine-tuned 50 epochs.", "Pretrained COCO weights already understand edges, people and vehicles. Fine-tuning teaches the PPE-specific classes fast, in 1.1 hours on an Apple M5 instead of days from scratch."],
+  ["03", "Evaluation", "mAP50 0.767 overall, NO-Hardhat 0.911.", "Precision 0.841 means few false alarms; recall 0.708 means some violations are missed, mostly NO-Safety Vest. The evaluation page shows every class honestly, including weak ones."],
+  ["04", "Deployment", "Flask API serves the model; browser draws boxes and logs violations.", "The model also exports to ONNX (12 MB) for lightweight serving. Violation classes trigger red alerts, a session log, and a downloadable report."]
+];
+const wrap = document.getElementById("steps");
+const detail = document.getElementById("detail");
+steps.forEach(([num, title, short, long]) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = "<div class='num'>" + num + "</div><h2>" + title + "</h2><p>" + short + "</p>";
+  card.addEventListener("click", () => {
+    detail.style.display = "block";
+    detail.textContent = long;
+  });
+  wrap.appendChild(card);
+});
+</script>
+</body>
+</html>
