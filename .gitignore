@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 bus.jpg
 yolov8n.pt
+venv/
+__pycache__/
+.pytest_cache/
